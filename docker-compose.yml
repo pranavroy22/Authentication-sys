@@ -1,0 +1,25 @@
+services:
+  backend: #this is the backend container
+    build: . #means -> from the current file -> read docker file -> build image -> create container.
+    ports:
+      - "8000:8000" #window port -> container port
+
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/auth_db #because backend now talks to the postgres container.
+
+    depends_on: # start postgres first , then backend
+      - postgres
+
+  postgres: # creates postgres container
+    image: postgres:17 # this pulls postgres image from docker
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: auth_db
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # volumes used to save the data into volumes to survive the container deletion
+
+volumes:
+  postgres_data:
