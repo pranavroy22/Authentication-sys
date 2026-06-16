@@ -1,3 +1,5 @@
-.env
+auth-prac/
 __pycache__/
+*.pyc
+.env
 auth.db

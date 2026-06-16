@@ -72,7 +72,7 @@ auth-practice/
 ### Clone Repository
 
 ```bash
-git clone <your-repository-url>
+git clone <https://github.com/pranavroy22/Authentication-sys.git>
 cd auth-practice
 ```
 
