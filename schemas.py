@@ -4,11 +4,16 @@ class UserCreate(BaseModel):
     name : str
     email : str
     password : str
+    phone : str | None = None
     
 class UserResponse(BaseModel):
-    id : int
-    name : str
-    email : str
+    id: int
+    name: str
+    email: str
+    phone: str | None = None
+
+    class Config:
+        from_attributes = True
     
 class UserLogin(BaseModel):
     email : str
