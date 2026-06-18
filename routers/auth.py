@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from auth import oauth2_scheme
 from database import get_db
 from models import User
+from fastapi.security import OAuth2PasswordRequestForm
 from schemas import UserCreate, UserResponse, UserLogin
 from auth import hash_password, verify_password, create_access_token, verify_token
 router = APIRouter()
@@ -26,31 +27,32 @@ def register(user: UserCreate,
 
 @router.post("/user-login")
 def user_login(
-    user: UserLogin,
+    form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
 ):
     db_user = db.query(User).filter(
-        User.email == user.email
+        User.email == form_data.username
     ).first()
-    
+
     if not db_user:
         return {"message": "User not found"}
-    
+
     if not verify_password(
-        user.password,
+        form_data.password,
         db_user.password
     ):
-        return{"message" : "Login failed"}
-    
+        return {"message": "Login failed"}
+
     access_token = create_access_token(
-    data={
-        "sub": db_user.email
-    }
-)
+        data={
+            "sub": db_user.email
+        }
+    )
+
     return {
-    "access_token": access_token,
-    "token_type": "bearer"
-}
+        "access_token": access_token,
+        "token_type": "bearer"
+    }
     
 @router.get("/profile")
 def profile(
@@ -68,3 +70,27 @@ def profile(
         "email": email
     }
     
+#to get the details of the current user
+def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db)
+):
+    email = verify_token(token)
+
+    if not email:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid token"
+        )
+
+    user = db.query(User).filter(
+        User.email == email
+    ).first()
+
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Unauthorized access"
+        )
+
+    return user

@@ -6,6 +6,7 @@ services:
 
     environment:
       DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/auth_db #because backend now talks to the postgres container.
+      SECRET_KEY: mysecretkey
 
     depends_on: # start postgres first , then backend
       - postgres
