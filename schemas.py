@@ -26,5 +26,17 @@ class UserLogin(BaseModel):
     email : str
     password : str
     
-
+class PostCreate(BaseModel):
+    title: str
+    content : str
+    user_id : int
+    
+class PostResponse(BaseModel):
+    id : int
+    title : str
+    content : str
+    user_id : int
+    
+    class config:
+        from_attributes = True
     
