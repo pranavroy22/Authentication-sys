@@ -100,6 +100,8 @@ def delete_post(
         "message": "Post deleted successfully"
     }
     
+    
+    
 @router.put("/update-post/{id}", response_model=PostResponse)
 def update_post(
     id: int,
